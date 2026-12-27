@@ -20,9 +20,9 @@ def _element_value(element: ET.Element):
             children[child.tag].append(value)
         else:
             children[child.tag] = value
-    text = "".join(part for part in (element.text, *(child.tail for child in element)) if part).strip()
+    text = "".join(part for part in (element.text, *(child.tail for child in element)) if part is not None)
     if not attributes and not children:
-        return text or None
+        return text if text else None
     result = dict(attributes)
     if text:
         result["#text"] = text

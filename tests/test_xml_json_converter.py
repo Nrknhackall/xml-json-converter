@@ -22,14 +22,20 @@ class XmlJsonTests(unittest.TestCase):
     def test_mixed_text_is_preserved(self):
         self.assertEqual(convert("<p>before<b>bold</b>after</p>"), {"p": {"#text": "beforeafter", "b": "bold"}})
 
+    def test_text_whitespace_is_preserved(self):
+        self.assertEqual(convert("<x>  value  </x>"), {"x": "  value  "})
+
+    def test_mixed_text_whitespace_is_preserved(self):
+        self.assertEqual(convert("<p> before <b>bold</b> after </p>"), {"p": {"#text": " before  after ", "b": "bold"}})
+
     def test_attribute_and_text(self):
         self.assertEqual(convert('<x lang="en">Hi</x>'), {"x": {"@lang": "en", "#text": "Hi"}})
 
     def test_namespace_expanded_tag_preserved(self):
         self.assertEqual(convert('<x xmlns="urn:test"><y>ok</y></x>'), {"{urn:test}x": {"{urn:test}y": "ok"}})
 
-    def test_whitespace_only_text_becomes_null(self):
-        self.assertEqual(convert("<x>  </x>"), {"x": None})
+    def test_whitespace_only_text_is_preserved(self):
+        self.assertEqual(convert("<x>  </x>"), {"x": "  "})
 
     def test_unicode_text(self):
         self.assertEqual(convert("<x>日本語</x>"), {"x": "日本語"})

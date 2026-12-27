@@ -35,7 +35,10 @@ def convert(text: str) -> dict[str, object]:
         root = ET.fromstring(text)
     except ET.ParseError as exc:
         raise ValueError(f"invalid XML: {exc}") from exc
-    return {root.tag: _element_value(root)}
+    try:
+        return {root.tag: _element_value(root)}
+    except RecursionError as exc:
+        raise ValueError("XML nesting exceeds the supported depth") from exc
 
 
 def main(argv=None) -> int:

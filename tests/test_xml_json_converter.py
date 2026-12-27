@@ -1,6 +1,13 @@
 import unittest
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
 from xml_json_converter import convert
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class XmlJsonTests(unittest.TestCase):
@@ -47,6 +54,23 @@ class XmlJsonTests(unittest.TestCase):
     def test_multiple_roots_rejected(self):
         with self.assertRaises(ValueError):
             convert("<x/><y/>")
+
+    def test_deep_xml_returns_input_error_without_traceback(self):
+        text = "<x>" * 1500 + "PRIVATE-TEXT" + "</x>" * 1500
+        with self.assertRaisesRegex(ValueError, "nesting exceeds the supported depth"):
+            convert(text)
+
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "deep.xml"
+            path.write_text(text, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "xml_json_converter.py"), str(path)],
+                capture_output=True, text=True, errors="replace"
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("nesting exceeds the supported depth", json.loads(result.stdout)["error"])
+            self.assertNotIn("Traceback", result.stdout + result.stderr)
+            self.assertNotIn("PRIVATE-TEXT", result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

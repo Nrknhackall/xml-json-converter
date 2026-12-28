@@ -47,6 +47,29 @@ class XmlJsonTests(unittest.TestCase):
     def test_unicode_text(self):
         self.assertEqual(convert("<x>日本語</x>"), {"x": "日本語"})
 
+    def test_utf16_xml_encoding_declaration_is_supported(self):
+        text = '<?xml version="1.0" encoding="UTF-16"?><root><item>ok</item></root>'
+        encoded = text.encode("utf-16")
+        expected = {"root": {"item": "ok"}}
+        self.assertEqual(convert(encoded), expected)
+
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "encoded.xml"
+            path.write_bytes(encoded)
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "xml_json_converter.py"), str(path)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), expected)
+
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "xml_json_converter.py"), "-"],
+            input=encoded, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
+        self.assertEqual(json.loads(result.stdout.decode("utf-8")), expected)
+
     def test_malformed_xml_rejected(self):
         with self.assertRaises(ValueError):
             convert("<x><y></x>")

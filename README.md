@@ -15,7 +15,7 @@ py xml_json_converter.py document.xml
 Get-Content document.xml -Raw | py xml_json_converter.py -
 ```
 
-Text-only leaves become strings with their whitespace preserved, empty leaves become JSON `null`, and attribute-only elements become objects. For mixed content, text before and after child elements is concatenated under `#text` without trimming; original interleaving order is not represented. Malformed XML, nesting deeper than the converter can process, and unreadable files return exit code `2`.
+Text-only leaves become strings with their whitespace preserved, empty leaves become JSON `null`, and attribute-only elements become objects. For mixed content, text before and after child elements is concatenated under `#text` without trimming; original interleaving order is not represented. File and standard-input XML is passed to the XML parser as bytes so its BOM or encoding declaration can select the encoding. Malformed XML, nesting deeper than the converter can process, and unreadable files return exit code `2`.
 
 ## Tests
 

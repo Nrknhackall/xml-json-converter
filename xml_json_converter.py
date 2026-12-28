@@ -30,7 +30,7 @@ def _element_value(element: ET.Element):
     return result
 
 
-def convert(text: str) -> dict[str, object]:
+def convert(text: str | bytes) -> dict[str, object]:
     try:
         root = ET.fromstring(text)
     except ET.ParseError as exc:
@@ -46,8 +46,10 @@ def main(argv=None) -> int:
     parser.add_argument("file", help="XML file path, or - to read standard input")
     args = parser.parse_args(argv)
     try:
-        text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8-sig")
-        result = convert(text)
+        source = sys.stdin.buffer.read() if args.file == "-" and hasattr(sys.stdin, "buffer") else (
+            sys.stdin.read() if args.file == "-" else Path(args.file).read_bytes()
+        )
+        result = convert(source)
     except (OSError, UnicodeError, ValueError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
         return 2
